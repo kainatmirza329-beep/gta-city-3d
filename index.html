@@ -55,7 +55,7 @@ body.in-vehicle .phone-toggle{bottom:236px}
 .flight-map-card p,.flight-map-card small{margin:0;text-align:center;color:#c7d5d7;font-size:13px}
 #flightMapCanvas{display:block;width:min(84vw,65vh,560px);height:min(84vw,65vh,560px);max-width:100%;border:2px solid #b4eaf0;border-radius:8px;cursor:crosshair;touch-action:manipulation}
 @media(max-width:700px){.flight-map-button{left:8px;bottom:230px;min-height:46px;padding:10px 14px;font-size:12px}.flight-map-screen{padding:7px}.flight-map-card{gap:8px;padding:10px;border-radius:16px}.flight-map-card p,.flight-map-card small{font-size:11px}#flightMapCanvas{width:min(90vw,64vh,560px);height:min(90vw,64vh,560px)}}
-</style></head>
+.share-button{display:block;width:100%;min-height:52px;margin:10px 0 0;border:1px solid #ffffff33;letter-spacing:1.5px}</style></head>
 <body>
 <div id="game"></div>
 <div id="ui" class="hidden">
@@ -72,7 +72,7 @@ body.in-vehicle .phone-toggle{bottom:236px}
   <section id="servicePanel" class="service-panel hidden"><div class="service-title" id="serviceTitle">Dubai</div><div class="service-copy" id="serviceCopy">Welcome inside.</div><div id="serviceActions" class="service-actions"></div></section>
 </div>
  <div class="flight-map-screen hidden" id="flightMap" role="dialog" aria-modal="true" aria-labelledby="flightMapTitle"><div class="flight-map-card"><div class="flight-map-head"><strong id="flightMapTitle">TESLA FLIGHT NAVIGATION</strong><button id="flightMapClose" type="button" aria-label="Close flight map">×</button></div><p>Tap or click anywhere on the city map. The Tesla will take off and fly there.</p><canvas id="flightMapCanvas" width="560" height="560" aria-label="Choose a destination"></canvas><small>Red arrow: you · Gold dots: Metro · Lime marker: current mission</small></div></div>
- <div id="start" class="screen"><div class="start-layout"><div class="live-panel"><div class="live-kicker"><span class="live-dot"></span>LIVE CITY · UNITED ARAB EMIRATES</div><div class="live-title">A NEW LIFE IN DUBAI</div><div class="live-sub">Drive the coast. Find work. Make this city yours.</div></div><div class="card"><div class="eyebrow">YOUR STORY STARTS HERE</div><h1>GTA<br><em>DRIVING 3D</em></h1><div class="start-chips"><span>BURJ KHALIFA</span><span>DUBAI MALL</span><span>PALM JUMEIRAH</span></div><p class="intro">Explore a living Dubai-inspired city, take jobs on your phone, earn cash, order food, shop, and build a life from your new home.</p><div class="start-steps"><div><b>1</b> Explore the city on foot</div><div><b>2</b> Call a car or find a ride</div><div><b>3</b> Accept jobs to earn cash</div><div><b>4</b> Shop, eat, and go home</div></div><button class="play" id="play" type="button">PLAY</button><div class="start-footnote">On-screen touch controls on phones · desktop and mobile supported</div></div></div></div>
+ <div id="start" class="screen"><div class="start-layout"><div class="live-panel"><div class="live-kicker"><span class="live-dot"></span>LIVE CITY · UNITED ARAB EMIRATES</div><div class="live-title">A NEW LIFE IN DUBAI</div><div class="live-sub">Drive the coast. Find work. Make this city yours.</div></div><div class="card"><div class="eyebrow">YOUR STORY STARTS HERE</div><h1>GTA<br><em>DRIVING 3D</em></h1><div class="start-chips"><span>BURJ KHALIFA</span><span>DUBAI MALL</span><span>PALM JUMEIRAH</span></div><p class="intro">Explore a living Dubai-inspired city, take jobs on your phone, earn cash, order food, shop, and build a life from your new home.</p><div class="start-steps"><div><b>1</b> Explore the city on foot</div><div><b>2</b> Call a car or find a ride</div><div><b>3</b> Accept jobs to earn cash</div><div><b>4</b> Shop, eat, and go home</div></div><button class="play" id="play" type="button">PLAY</button><button class="play secondary share-button" id="shareGame" type="button">SHARE GAME</button><div class="start-footnote">On-screen touch controls on phones · desktop and mobile supported</div></div></div></div>
 <div id="pause" class="screen hidden"><div class="card"><div class="eyebrow">TAKE A BREATHER</div><h1>GAME<br><em>PAUSED</em></h1><button class="play" id="resume">RESUME</button><button class="play secondary" id="restart">RESTART</button></div></div>
 <div id="result" class="screen hidden center"><div><div class="result" id="resulttitle">MISSION PASSED</div><p id="resulttext">+$1000 · Health restored</p><button class="play" id="continue">CONTINUE</button></div></div>
 <script>
@@ -224,4 +224,30 @@ $('play').addEventListener('click',()=>{if(gameStarted)return;gameStarted=true;p
 // Pause menu's restart and result continue are separate actionable flows.
 updateMissionUI();requestAnimationFrame(tick);
 })();
+<script>
+/* Share the playable web link and APK download with Android or the browser. */
+document.getElementById('shareGame').addEventListener('click', async () => {
+  const gameUrl = 'https://kainatmirza329-beep.github.io/gta-city-3d/';
+  const apkUrl = 'https://github.com/kainatmirza329-beep/gta-city-3d/raw/refs/heads/main/gta-city-3d.apk';
+  const shareText = 'Play online: ' + gameUrl + '\nDownload APK: ' + apkUrl;
+  const shareData = { title: 'GTA Driving 3D · Dubai', text: shareText, url: gameUrl };
+  if (window.GtaShare && typeof window.GtaShare.share === 'function') {
+    window.GtaShare.share();
+    return;
+  }
+  if (navigator.share) {
+    try { await navigator.share(shareData); }
+    catch (error) { if (error.name !== 'AbortError') setShareNotice('SHARE FAILED'); }
+    return;
+  }
+  try { await navigator.clipboard.writeText(shareText); setShareNotice('GAME LINKS COPIED'); }
+  catch (_) { window.prompt('Copy game links:', shareText); }
+});
+function setShareNotice(text) {
+  const notice = document.querySelector('.toast');
+  if (!notice) return;
+  notice.textContent = text;
+  notice.classList.add('show');
+  window.setTimeout(() => notice.classList.remove('show'), 1800);
+}
 </script></body></html>
